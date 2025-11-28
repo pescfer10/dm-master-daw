@@ -1,0 +1,16 @@
+Dependencias (se instalan con npm install)
+
+node_modules/
+
+Variables de entorno (Seguridad)
+
+.env
+
+Archivos de sistema
+
+.DS_Store
+Thumbs.db
+
+Logs de error
+
+npm-debug.log*

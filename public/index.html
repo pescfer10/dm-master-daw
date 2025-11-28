@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DM Master - Crónicas Antiguas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-title: 'Cinzel', serif;
+            --font-body: 'Lora', serif;
+            --color-paper: #f4e4bc;
+            --color-paper-dark: #e0d2a8;
+            --color-ink: #4a3b2a;
+            --color-accent: #8b0000;
+            --color-gold: #b8860b;
+            --border-color: #8c7b64;
+        }
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--color-paper-dark); border-left: 1px solid var(--border-color); }
+        ::-webkit-scrollbar-thumb { background: var(--color-gold); border-radius: 5px; border: 2px solid var(--color-paper-dark); }
+        ::-webkit-scrollbar-thumb:hover { background: #966f08; }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--color-ink);
+            background-color: var(--color-paper);
+            background-image: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+            background-blend-mode: multiply;
+        }
+        h1, h2, h3, h4, h5, h6, .font-title { font-family: var(--font-title); }
+
+        .parchment-box {
+            background-color: var(--color-paper-dark);
+            border: 2px solid var(--border-color);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 0.5rem;
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            position: relative;
+        }
+        .parchment-box::before {
+            content: ''; position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px;
+            border: 1px solid var(--border-color); pointer-events: none; opacity: 0.5; border-radius: 0.3rem;
+        }
+        .parchment-input {
+            background-color: var(--color-paper); border: 2px solid var(--border-color);
+            color: var(--color-ink); font-family: var(--font-body); transition: all 0.2s;
+        }
+        .parchment-input:focus { border-color: var(--color-gold); box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.3); outline: none; }
+        .parchment-input::placeholder { color: #8c7b64; opacity: 0.7; }
+
+        .parchment-btn {
+            background-color: var(--color-gold); color: var(--color-paper); font-family: var(--font-title); font-weight: 700;
+            border: 2px solid #966f08; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .parchment-btn:hover { background-color: #cba32c; transform: translateY(-1px); }
+        
+        .parchment-btn-secondary {
+            background-color: var(--color-paper-dark); color: var(--color-ink); font-family: var(--font-title); font-weight: 700;
+            border: 2px solid var(--border-color); transition: all 0.2s;
+        }
+        .parchment-btn-secondary:hover { background-color: #d2c49a; border-color: var(--color-gold); }
+
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .chat-bubble-user { background-color: #d2c49a; border: 2px solid var(--border-color); color: var(--color-ink); }
+        .chat-bubble-model-a { background-color: #c0d6e4; border: 2px solid #7a99ac; color: #2c3e50; }
+        .chat-bubble-model-b { background-color: #e4c0d6; border: 2px solid #ac7a99; color: #502c3e; }
+        .chat-bubble-system { background-color: transparent; border: none; color: var(--color-accent); font-style: italic; text-align: center; }
+
+        .die-btn-normal { background-color: var(--color-paper); border-color: var(--border-color); color: var(--color-ink); }
+        .die-btn-normal:hover { border-color: var(--color-gold); background-color: var(--color-paper-dark); color: var(--color-gold); }
+        .die-btn-d20 { background-color: var(--color-gold); border-color: #966f08; color: var(--color-paper); }
+        .die-btn-d20:hover { background-color: #cba32c; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- HEADER -->
+    <header class="bg-cover bg-center p-3 border-b-4 border-double border-[var(--border-color)] flex justify-between items-center shadow-md z-20 relative" style="background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png'); background-color: #5c4a38; background-blend-mode: multiply;">
+        <div class="flex items-center gap-3">
+            <div class="p-1 bg-gold rounded-full border-2 border-paper shadow-sm">
+                <i data-lucide="scroll" class="text-[var(--color-paper)] w-6 h-6"></i>
+            </div>
+            <h1 class="text-xl font-title font-bold text-[var(--color-paper)] drop-shadow-md">DM Master</h1>
+        </div>
+        <div id="user-info" class="hidden flex items-center gap-4">
+            <span id="u-name" class="text-sm font-title font-bold text-[var(--color-paper)]"></span>
+            <button onclick="logout()" class="parchment-btn-secondary text-xs px-3 py-1 rounded shadow-sm flex items-center gap-1"><i data-lucide="log-out" class="w-3 h-3"></i> Salir</button>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-t from-black/20 to-transparent"></div>
+    </header>
+
+    <main class="flex-1 relative overflow-hidden">
+        
+        <!-- LOGIN / REGISTER -->
+        <div id="view-auth" class="absolute inset-0 flex items-center justify-center p-4 z-50 backdrop-blur-sm bg-black/30">
+            <div class="w-full max-w-md parchment-box p-8 shadow-2xl relative overflow-hidden">
+                <h2 class="text-3xl font-title font-bold text-center mb-2 text-[var(--color-accent)]">Bienvenido</h2>
+                <p class="text-center text-[var(--color-ink)] opacity-80 text-sm mb-8 font-body italic">Identifícate ante el gremio.</p>
+                <div class="flex mb-6 rounded-lg p-1 bg-[var(--border-color)]/20 border border-[var(--border-color)]">
+                    <button onclick="switchAuthMode('login')" id="tab-login" class="flex-1 py-2 rounded text-sm font-title font-bold transition">Entrar</button>
+                    <button onclick="switchAuthMode('register')" id="tab-register" class="flex-1 py-2 rounded text-sm font-title font-bold transition text-[var(--color-ink)] opacity-60 hover:opacity-100">Registrarse</button>
+                </div>
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-title font-bold text-[var(--color-ink)] uppercase mb-1 pl-1">Usuario</label>
+                        <input type="text" id="auth-user" class="w-full parchment-input rounded-lg py-3 px-3">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-title font-bold text-[var(--color-ink)] uppercase mb-1 pl-1">Contraseña</label>
+                        <input type="password" id="auth-pass" class="w-full parchment-input rounded-lg py-3 px-3" onkeypress="if(event.key==='Enter') submitAuth()">
+                    </div>
+                    <div id="auth-error" class="text-[var(--color-accent)] text-sm text-center h-5 font-bold font-title"></div>
+                    <button onclick="submitAuth()" class="w-full parchment-btn py-3 rounded-lg flex justify-center items-center gap-2 text-lg"><span id="btn-auth-text">Abrir el Tomo</span> <i data-lucide="feather" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENU PRINCIPAL -->
+        <div id="view-menu" class="hidden absolute inset-0 p-6 overflow-y-auto">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Personajes -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="parchment-box p-6 shadow-lg">
+                        <h2 class="text-xl font-title font-bold mb-4 text-[var(--color-accent)] flex items-center gap-2 border-b-2 border-[var(--border-color)] pb-2"><i data-lucide="shield-plus" class="text-[var(--color-gold)]"></i> Crear Héroe</h2>
+                        <div class="space-y-4">
+                            <div><label class="block text-xs font-title font-bold mb-1 pl-1">Nombre</label><input type="text" id="c-name" class="w-full parchment-input rounded p-2 text-sm"></div>
+                            <div class="flex gap-3">
+                                <div class="w-1/2"><label class="block text-xs font-title font-bold mb-1 pl-1">Raza</label><input type="text" id="c-race" class="w-full parchment-input rounded p-2 text-sm"></div>
+                                <div class="w-1/2"><label class="block text-xs font-title font-bold mb-1 pl-1">Clase</label><input type="text" id="c-class" class="w-full parchment-input rounded p-2 text-sm"></div>
+                            </div>
+                            <button onclick="addChar()" class="w-full parchment-btn py-2 rounded text-sm flex items-center justify-center gap-2"><i data-lucide="save"></i> Inscribir</button>
+                        </div>
+                    </div>
+                    <div class="parchment-box p-6 shadow-lg bg-opacity-80">
+                        <h3 class="font-title font-bold text-[var(--color-ink)] mb-3 text-sm uppercase tracking-wider border-b border-[var(--border-color)] pb-1 flex items-center gap-2"><i data-lucide="users" class="text-[var(--color-gold)] w-4 h-4"></i> Tus Héroes</h3>
+                        <div id="list-chars" class="space-y-2 max-h-64 overflow-y-auto pr-2 custom-scrollbar"><div class="text-sm italic p-2">Cargando...</div></div>
+                    </div>
+                </div>
+                <!-- Partidas -->
+                <div class="lg:col-span-2">
+                    <div class="flex justify-between items-center mb-6 parchment-box p-4 rounded-lg shadow-md bg-opacity-90">
+                        <h2 class="text-2xl font-title font-bold text-[var(--color-accent)] flex items-center gap-3"><i data-lucide="map" class="text-[var(--color-gold)] w-8 h-8"></i> Tus Aventuras</h2>
+                        <button onclick="openNewGame()" class="parchment-btn px-5 py-2 rounded-lg flex items-center gap-2 shadow-sm text-sm"><i data-lucide="scroll-text"></i> Nueva Crónica</button>
+                    </div>
+                    <div id="list-games" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JUEGO -->
+        <div id="view-game" class="hidden absolute inset-0 flex flex-col h-full bg-black/20">
+            <div class="bg-[var(--color-paper-dark)] p-2 border-b-2 border-[var(--border-color)] flex justify-between items-center px-4 shrink-0 shadow-sm relative z-10" style="background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png'); background-blend-mode: multiply;">
+                <button onclick="toMenu()" class="parchment-btn-secondary text-xs px-3 py-1 rounded shadow-sm flex items-center gap-1"><i data-lucide="arrow-left" class="w-4 h-4"></i> Volver</button>
+                <span class="text-sm font-title font-bold text-[var(--color-accent)]" id="game-title-disp"></span>
+            </div>
+            <div class="flex-1 flex overflow-hidden relative">
+                <div class="flex-1 border-r-2 border-[var(--border-color)] flex flex-col bg-[var(--color-paper)]/60 backdrop-blur-sm relative">
+                    <div class="flex justify-between items-center p-2 bg-[var(--color-paper-dark)] border-b-2 border-[var(--border-color)] sticky top-0 z-20 shadow-sm" style="background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png'); background-blend-mode: multiply;">
+                        <div class="flex items-center gap-2 pl-2"><i data-lucide="zap" class="text-blue-600"></i><span class="text-sm font-title font-bold text-blue-800">Velocidad (Llama 3.1)</span></div>
+                        <div class="relative">
+                            <button onclick="toggleDice('A')" class="parchment-btn-secondary p-1 rounded shadow-sm hover:text-[var(--color-gold)]"><i data-lucide="dices" class="w-5 h-5"></i></button>
+                            <div id="dice-menu-A" class="hidden absolute top-10 right-0 parchment-box p-3 shadow-xl z-50 flex gap-2 w-max border-2 border-[var(--color-gold)]"></div>
+                        </div>
+                    </div>
+                    <div id="chat-a" class="flex-1 overflow-y-auto p-5 space-y-5 pb-24 scroll-smooth"></div>
+                </div>
+                <div class="flex-1 flex flex-col bg-[var(--color-paper)]/60 backdrop-blur-sm relative">
+                    <div class="flex justify-between items-center p-2 bg-[var(--color-paper-dark)] border-b-2 border-[var(--border-color)] sticky top-0 z-20 shadow-sm" style="background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png'); background-blend-mode: multiply;">
+                         <div class="flex items-center gap-2 pl-2"><i data-lucide="brain" class="text-purple-600"></i><span class="text-sm font-title font-bold text-purple-800">Sabiduría (Llama 3.3)</span></div>
+                        <div class="relative">
+                            <button onclick="toggleDice('B')" class="parchment-btn-secondary p-1 rounded shadow-sm hover:text-[var(--color-gold)]"><i data-lucide="dices" class="w-5 h-5"></i></button>
+                            <div id="dice-menu-B" class="hidden absolute top-10 right-0 parchment-box p-3 shadow-xl z-50 flex gap-2 w-max border-2 border-[var(--color-gold)]"></div>
+                        </div>
+                    </div>
+                    <div id="chat-b" class="flex-1 overflow-y-auto p-5 space-y-5 pb-24 scroll-smooth"></div>
+                </div>
+            </div>
+            <div class="bg-[var(--color-paper-dark)] p-4 border-t-2 border-[var(--border-color)] shrink-0 z-30 shadow-inner" style="background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png'); background-blend-mode: multiply;">
+                <div class="max-w-4xl mx-auto flex gap-3 relative z-10">
+                    <div class="relative flex-1">
+                        <input id="u-in" type="text" class="w-full parchment-input rounded-lg px-4 py-3 pr-12 text-lg font-body shadow-inner" placeholder="Tu acción..." onkeypress="if(event.key==='Enter') send()">
+                        <i data-lucide="quill" class="absolute right-3 top-3.5 text-[var(--color-ink)] opacity-50 w-6 h-6 pointer-events-none"></i>
+                    </div>
+                    <button id="btn-send" onclick="send()" class="parchment-btn px-6 rounded-lg flex items-center gap-2 text-lg shadow-md"><span class="hidden md:inline">Actuar</span> <i data-lucide="send" class="w-6 h-6"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL CONFIRM DELETE -->
+        <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="w-full max-w-sm parchment-box p-6 rounded-xl shadow-2xl relative text-center">
+                <h3 class="text-xl font-title font-bold text-[var(--color-accent)] mb-4">¿Quemar Crónica?</h3>
+                <p class="text-[var(--color-ink)] mb-6 text-sm">Esta acción no se puede deshacer. La historia se perderá en el olvido para siempre.</p>
+                <div class="flex justify-center gap-4">
+                    <button onclick="closeConfirmModal()" class="parchment-btn-secondary px-4 py-2 rounded text-sm font-bold">Cancelar</button>
+                    <button onclick="executeDelete()" class="bg-red-800 text-[#f4e4bc] font-title font-bold px-4 py-2 rounded text-sm hover:bg-red-900 border-2 border-red-900 shadow-md transition-colors flex items-center gap-2">
+                        <i data-lucide="flame" class="w-4 h-4"></i> Quemar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL CREATE -->
+        <div id="modal-ng" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div class="w-full max-w-lg parchment-box p-0 rounded-xl shadow-2xl overflow-hidden relative">
+                <div class="p-4 border-b-2 border-[var(--border-color)] bg-[var(--color-paper-dark)] flex justify-between items-center" style="background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png'); background-blend-mode: multiply;">
+                    <h3 class="text-xl font-title font-bold text-[var(--color-accent)] flex items-center gap-2"><i data-lucide="book-plus" class="text-[var(--color-gold)]"></i> Nueva Crónica</h3>
+                    <button onclick="document.getElementById('modal-ng').classList.add('hidden')" class="text-[var(--color-ink)] hover:text-[var(--color-accent)]"><i data-lucide="x" class="w-6 h-6"></i></button>
+                </div>
+                <div class="p-6 overflow-y-auto space-y-5 relative z-10 bg-[var(--color-paper)]/80">
+                    <div><label class="block text-xs font-title font-bold text-[var(--color-ink)] mb-1 pl-1">Título</label><input type="text" id="ng-t" class="w-full parchment-input rounded p-3 text-sm"></div>
+                    <div><label class="block text-xs font-title font-bold text-[var(--color-ink)] mb-1 pl-1">Grupo</label><input type="text" id="ng-p" class="w-full parchment-input rounded p-3 text-sm"></div>
+                    <div><label class="block text-xs font-title font-bold text-[var(--color-ink)] mb-2 pl-1">Héroes</label><div id="ng-chars" class="max-h-40 overflow-y-auto parchment-box p-2 rounded border-2 border-[var(--border-color)] space-y-1 bg-[var(--color-paper-dark)]/50 custom-scrollbar"></div></div>
+                </div>
+                <div class="p-4 border-t-2 border-[var(--border-color)] bg-[var(--color-paper-dark)] flex justify-end gap-3" style="background-image: url('https://www.transparenttextures.com/patterns/wood-pattern.png'); background-blend-mode: multiply;">
+                    <button onclick="document.getElementById('modal-ng').classList.add('hidden')" class="parchment-btn-secondary px-4 py-2 rounded text-sm font-bold">Cancelar</button>
+                    <button id="btn-create" onclick="createGame()" class="parchment-btn px-5 py-2 rounded text-sm flex items-center gap-2 shadow-sm"><i data-lucide="scroll"></i> Escribir</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+        let user = null, currGame = null, chars = [];
+        let authMode = 'login';
+        let gameIdToDelete = null;
+
+        window.onload = () => {
+            const ls = localStorage.getItem('dmm_u');
+            if(ls) { user = JSON.parse(ls); initApp(); } else { switchAuthMode('login'); }
+            renderDiceButtons('A'); renderDiceButtons('B');
+        };
+
+        // AUTH
+        function switchAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('auth-error').innerText = '';
+            document.getElementById('btn-auth-text').innerText = mode==='login'?'Abrir el Tomo':'Firmar el Registro';
+            const tl = document.getElementById('tab-login');
+            const tr = document.getElementById('tab-register');
+            if(mode==='login'){ tl.classList.add('bg-[var(--color-gold)]','text-[var(--color-paper)]'); tl.classList.remove('text-[var(--color-ink)]','opacity-60'); tr.classList.remove('bg-[var(--color-gold)]','text-[var(--color-paper)]'); tr.classList.add('text-[var(--color-ink)]','opacity-60'); }
+            else { tr.classList.add('bg-[var(--color-gold)]','text-[var(--color-paper)]'); tr.classList.remove('text-[var(--color-ink)]','opacity-60'); tl.classList.remove('bg-[var(--color-gold)]','text-[var(--color-paper)]'); tl.classList.add('text-[var(--color-ink)]','opacity-60'); }
+        }
+        async function submitAuth() {
+            const u = document.getElementById('auth-user').value;
+            const p = document.getElementById('auth-pass').value;
+            if(!u||!p) return;
+            try {
+                const res = await fetch(`/api/auth/${authMode}`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:u, password:p})});
+                const d = await res.json();
+                if(!res.ok) throw new Error(d.error);
+                user = d; localStorage.setItem('dmm_u', JSON.stringify(user)); initApp();
+            } catch(e) { document.getElementById('auth-error').innerText = e.message; }
+        }
+        function logout() { localStorage.removeItem('dmm_u'); location.reload(); }
+        function initApp() {
+            document.getElementById('view-auth').classList.add('hidden');
+            document.getElementById('view-menu').classList.remove('hidden');
+            document.getElementById('user-info').classList.remove('hidden');
+            document.getElementById('u-name').innerText = user.username;
+            loadData();
+        }
+        function headers() { return {'Content-Type':'application/json', 'x-user-id': user.id}; }
+
+        async function loadData() {
+            const [c, g] = await Promise.all([fetch('/api/characters',{headers:headers()}), fetch('/api/games',{headers:headers()})]);
+            chars = await c.json(); renderChars();
+            renderGames(await g.json());
+        }
+
+        // CHARS
+        async function addChar() {
+            const n=document.getElementById('c-name'), r=document.getElementById('c-race'), c=document.getElementById('c-class');
+            if(!n.value||!r.value||!c.value) return;
+            await fetch('/api/characters', {method:'POST', headers:headers(), body:JSON.stringify({name:n.value, race:r.value, class:c.value})});
+            n.value=''; r.value=''; c.value='';
+            loadData();
+        }
+        function renderChars() {
+            const d = document.getElementById('list-chars');
+            if(!chars.length) return d.innerHTML = '<div class="text-sm italic opacity-60">Sin héroes...</div>';
+            d.innerHTML = chars.map(c => `<div class="parchment-box p-3 flex items-center gap-3 bg-[var(--color-paper)]"><div class="w-8 h-8 rounded-full bg-[var(--color-paper-dark)] border border-[var(--color-gold)] flex items-center justify-center font-bold text-[var(--color-accent)]">${c.name[0]}</div><div><div class="font-bold text-sm leading-none">${c.name}</div><div class="text-xs opacity-70">${c.race} ${c.class}</div></div></div>`).join('');
+        }
+
+        // GAMES (CON DELETE MODIFICADO)
+        function renderGames(gs) {
+            const d = document.getElementById('list-games');
+            if(!gs.length) return d.innerHTML = '<div class="text-sm italic opacity-60 col-span-2 text-center p-4 border-2 border-dashed border-[var(--border-color)]">Sin aventuras...</div>';
+            d.innerHTML = gs.map(g => `
+                <div onclick="play('${g.id}')" class="parchment-box p-4 cursor-pointer hover:border-[var(--color-gold)] transition relative group bg-[var(--color-paper)]">
+                    <div class="absolute top-2 right-2 z-20">
+                        <button onclick="confirmDeleteGame(event, '${g.id}')" class="text-[var(--color-ink)] hover:text-[var(--color-accent)] p-1 rounded hover:bg-[var(--color-paper-dark)] transition-colors" title="Quemar Crónica">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="relative z-10 pr-6">
+                        <h3 class="font-title font-bold text-lg text-[var(--color-accent)] truncate">${g.title}</h3>
+                        <div class="text-sm opacity-80 italic">${g.partyName}</div>
+                        <div class="mt-2 text-xs opacity-60 border-t border-[var(--border-color)] pt-1 flex gap-1 items-center"><i data-lucide="calendar" class="w-3 h-3"></i> ${new Date(g.date).toLocaleDateString()}</div>
+                    </div>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+
+        // LÓGICA DE MODAL DE BORRADO
+        function confirmDeleteGame(e, id) {
+            e.stopPropagation(); // Evitar abrir la partida al hacer clic
+            gameIdToDelete = id;
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            gameIdToDelete = null;
+            document.getElementById('modal-confirm').classList.add('hidden');
+        }
+
+        async function executeDelete() {
+            if (!gameIdToDelete) return;
+            try {
+                const res = await fetch(`/api/games/${gameIdToDelete}`, { method: 'DELETE', headers: headers() });
+                if(res.ok) loadData();
+                else alert("No se pudo borrar la crónica. Los dioses se oponen.");
+            } catch(e) { console.error(e); }
+            closeConfirmModal();
+        }
+
+        function openNewGame() {
+            document.getElementById('modal-ng').classList.remove('hidden');
+            const l = document.getElementById('ng-chars');
+            if(!chars.length) return l.innerHTML='<div class="text-xs text-red-800">Crea héroes primero</div>';
+            l.innerHTML = chars.map(c => `<label class="flex items-center gap-2 p-2 hover:bg-[var(--color-paper-dark)] rounded cursor-pointer"><input type="checkbox" value="${c.id}" class="chk accent-[var(--color-gold)] w-4 h-4"><span class="text-sm font-bold">${c.name}</span></label>`).join('');
+        }
+        async function createGame() {
+            const t=document.getElementById('ng-t'), p=document.getElementById('ng-p');
+            const ids = Array.from(document.querySelectorAll('.chk:checked')).map(x=>x.value);
+            if(!t.value||!p.value||!ids.length) return alert('Completa la crónica');
+            const btn = document.getElementById('btn-create');
+            btn.innerHTML='Invocando...'; btn.disabled=true;
+            try {
+                const res = await fetch('/api/games', {method:'POST', headers:headers(), body:JSON.stringify({title:t.value, partyName:p.value, characterIds:ids})});
+                const d = await res.json();
+                document.getElementById('modal-ng').classList.add('hidden');
+                t.value=''; p.value=''; play(d.gameId);
+            } catch(e) { alert('Error'); }
+            finally { btn.innerHTML='<i data-lucide="scroll"></i> Escribir'; btn.disabled=false; lucide.createIcons(); }
+        }
+
+        function toMenu() { document.getElementById('view-game').classList.add('hidden'); document.getElementById('view-menu').classList.remove('hidden'); loadData(); }
+        async function play(id) {
+            currGame = id;
+            document.getElementById('view-menu').classList.add('hidden');
+            document.getElementById('view-game').classList.remove('hidden');
+            document.getElementById('chat-a').innerHTML=''; document.getElementById('chat-b').innerHTML='';
+            try {
+                const res = await fetch(`/api/games/${id}`, {headers:headers()});
+                const g = await res.json();
+                document.getElementById('game-title-disp').innerText = g.title;
+                if(!g.historyA.length) { addMsg('A','system','El DM prepara...'); addMsg('B','system','El DM prepara...'); }
+                else { g.historyA.forEach(m=>addMsg('A',m.role,m.content)); g.historyB.forEach(m=>addMsg('B',m.role,m.content)); }
+            } catch(e) { toMenu(); }
+        }
+        async function send() {
+            const i = document.getElementById('u-in');
+            const val = i.value.trim();
+            if(!val||!currGame) return;
+            i.value=''; i.disabled=true;
+            addMsg('A','user',val); addMsg('B','user',val);
+            const lA=addL('A'); const lB=addL('B');
+            try {
+                const res = await fetch('/api/turn', {method:'POST', headers:headers(), body:JSON.stringify({gameId:currGame, userAction:val})});
+                const d = await res.json();
+                rmL(lA); rmL(lB);
+                addMsg('A','assistant',d.geminiReply); addMsg('B','assistant',d.groqReply);
+            } catch(e) { rmL(lA); rmL(lB); }
+            finally { i.disabled=false; i.focus(); }
+        }
+
+        // DADOS
+        function renderDiceButtons(lane) {
+            const c = document.getElementById(`dice-menu-${lane}`);
+            const cls = "w-10 h-10 flex items-center justify-center rounded font-title font-bold text-sm transition cursor-pointer border-2 shadow-sm die-btn-normal";
+            const d20 = "w-10 h-10 flex items-center justify-center rounded font-title font-bold text-sm transition cursor-pointer border-2 shadow-sm die-btn-d20";
+            c.innerHTML = [4,6,8,10,12].map(n=>`<div onclick="roll('${lane}',${n})" class="${cls}">d${n}</div>`).join('') + `<div onclick="roll('${lane}',20)" class="${d20}">d20</div>`;
+        }
+        function toggleDice(l) { 
+            document.getElementById(`dice-menu-${l==='A'?'B':'A'}`).classList.add('hidden');
+            document.getElementById(`dice-menu-${l}`).classList.toggle('hidden'); 
+        }
+        function roll(l, s) {
+            document.getElementById(`dice-menu-${l}`).classList.add('hidden');
+            const id = addL(l, 'Lanzando...');
+            setTimeout(() => {
+                rmL(id);
+                const r = Math.floor(Math.random()*s)+1;
+                const d = document.createElement('div');
+                d.className = 'my-3 mx-auto w-max parchment-box p-2 rounded-lg flex items-center gap-3 shadow-md fade-in border-2 border-[var(--color-gold)] bg-[var(--color-paper-dark)]';
+                d.innerHTML = `<div class="text-[var(--color-accent)]"><i data-lucide="${s===20?'dices':'dice-5'}" class="w-6 h-6"></i></div><div><div class="text-xs font-title opacity-70 uppercase">d${s}</div><div class="text-2xl font-title font-bold text-[var(--color-accent)] leading-none">${r}</div></div>`;
+                const chat = document.getElementById(`chat-${l.toLowerCase()}`);
+                chat.appendChild(d); chat.scrollTop = chat.scrollHeight; lucide.createIcons();
+                const inp = document.getElementById('u-in');
+                inp.value = (inp.value + ` [d${s}: ${r}]`).trim(); inp.focus();
+            }, 500);
+        }
+
+        function addMsg(l, r, t) {
+            const d = document.getElementById(`chat-${l.toLowerCase()}`);
+            const b = document.createElement('div');
+            const u = r==='user';
+            b.className = `flex ${u?'justify-end':'justify-start'} animate-in fade-in mb-4`;
+            let c = u ? 'chat-bubble-user rounded-br-sm ml-10' : (l==='A'?'chat-bubble-model-a rounded-bl-sm mr-10':'chat-bubble-model-b rounded-bl-sm mr-10');
+            if(r==='system') c = 'chat-bubble-system w-full opacity-80';
+            b.innerHTML = `<div class="max-w-[90%] p-4 rounded-xl shadow-md text-sm relative ${c}"><div class="font-body">${t.replace(/\n/g,'<br>')}</div></div>`;
+            d.appendChild(b); d.scrollTop = d.scrollHeight;
+        }
+        function addL(l,t='Pensando...') {
+            const d = document.getElementById(`chat-${l.toLowerCase()}`);
+            const id = `l-${Date.now()}-${l}`;
+            const b = document.createElement('div'); b.id = id;
+            b.className = 'flex justify-start mb-4 fade-in';
+            b.innerHTML = `<div class="p-4 rounded-xl parchment-box shadow-sm flex items-center gap-3 opacity-80 bg-[var(--color-paper)]"><div class="flex gap-1"><div class="w-2 h-2 bg-[var(--color-gold)] rounded-full animate-bounce"></div><div class="w-2 h-2 bg-[var(--color-gold)] rounded-full animate-bounce delay-100"></div></div><span class="text-xs italic">${t}</span></div>`;
+            d.appendChild(b); d.scrollTop = d.scrollHeight; return id;
+        }
+        function rmL(id) { const e = document.getElementById(id); if(e) e.remove(); }
+        
+        // Cierres de menú
+        document.addEventListener('click', e => {
+            if(!e.target.closest('button[onclick^="toggleDice"]') && !e.target.closest('div[id^="dice-menu"]')) {
+                document.getElementById('dice-menu-A').classList.add('hidden');
+                document.getElementById('dice-menu-B').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
