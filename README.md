@@ -44,8 +44,8 @@ Tener Git instalado.
 
 Descarga el código fuente en tu ordenador:
 
-git clone <URL_DE_TU_REPOSITORIO_GITHUB>
-cd nombre-de-tu-carpeta
+git clone <https://github.com/pescfer10/dm-master-daw.git>
+cd mi-proyecto-dm
 
 
 3. Instalar Dependencias
